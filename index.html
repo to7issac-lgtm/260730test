@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정책공지</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dbe2ea;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(1100px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+      margin: 28px 0 16px;
+    }
+
+    input, select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 0 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 16px;
+      gap: 12px;
+    }
+
+    #resultCount {
+      font-weight: 700;
+    }
+
+    .reset-btn {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0 0 18px;
+      font-size: 20px;
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta strong {
+      color: var(--text);
+      margin-right: 6px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      text-align: center;
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .controls { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 24px, 1100px); padding-top: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>정책공지</h1>
+      <p class="desc">제목 또는 분야 키워드로 검색하고, 분야별로 공지사항을 확인할 수 있습니다.</p>
+    </section>
+
+    <section class="controls" aria-label="정책공지 검색 및 필터">
+      <input id="searchInput" type="search" placeholder="제목 또는 분야 검색" aria-label="제목 또는 분야 검색" />
+      <select id="fieldFilter" aria-label="분야 선택">
+        <option value="전체">전체 분야</option>
+      </select>
+    </section>
+
+    <div class="result-row">
+      <div id="resultCount" aria-live="polite">결과 0건</div>
+      <button class="reset-btn" id="resetButton" type="button">검색 초기화</button>
+    </div>
+
+    <section id="cardGrid" class="grid" aria-label="정책공지 목록"></section>
+
+    <footer>정책공지 데이터 10건 기준</footer>
+  </main>
+
+  <script>
+    const policyNotices = [
+      {"id":1,"분야":"행정혁신","제목":"디지털혁신 우수사례 공모","담당과":"디지털혁신과","연락처":"044-205-1234"},
+      {"id":2,"분야":"안전관리","제목":"여름철 폭우 대비 안전점검","담당과":"재난관리정책과","연락처":"044-205-2345"},
+      {"id":3,"분야":"민원서비스","제목":"통합민원포털 개편 안내","담당과":"민원혁신과","연락처":"044-205-3456"},
+      {"id":4,"분야":"청렴윤리","제목":"공직자 청렴교육 정례화","담당과":"감사담당관실","연락처":"044-205-4567"},
+      {"id":5,"분야":"행정혁신","제목":"공공서비스 사용자 만족도 조사","담당과":"정책기획관실","연락처":"044-205-5678"},
+      {"id":6,"분야":"교육훈련","제목":"하반기 신규 공무원 합동연수","담당과":"인재개발과","연락처":"044-205-6789"},
+      {"id":7,"분야":"국제협력","제목":"OECD 디지털정부 워크숍","담당과":"국제협력담당관실","연락처":"044-205-7890"},
+      {"id":8,"분야":"민원서비스","제목":"모바일 신분증 발급 확대","담당과":"디지털혁신과","연락처":"044-205-8901"},
+      {"id":9,"분야":"안전관리","제목":"학교 안전점검 결과 발표","담당과":"안전관리과","연락처":"044-205-9012"},
+      {"id":10,"분야":"행정혁신","제목":"공공데이터 개방 우수기관 시상","담당과":"데이터정책과","연락처":"044-205-0123"}
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const fieldFilter = document.getElementById('fieldFilter');
+    const cardGrid = document.getElementById('cardGrid');
+    const resultCount = document.getElementById('resultCount');
+    const resetButton = document.getElementById('resetButton');
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function initializeFieldOptions() {
+      const fields = [...new Set(policyNotices.map(item => item.분야))]
+        .sort((a, b) => a.localeCompare(b, 'ko'));
+
+      fields.forEach(field => {
+        const option = document.createElement('option');
+        option.value = field;
+        option.textContent = field;
+        fieldFilter.appendChild(option);
+      });
+    }
+
+    function getFilteredNotices() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const selectedField = fieldFilter.value;
+
+      return policyNotices.filter(item => {
+        const matchesKeyword = !keyword ||
+          item.제목.toLowerCase().includes(keyword) ||
+          item.분야.toLowerCase().includes(keyword);
+
+        const matchesField = selectedField === '전체' || item.분야 === selectedField;
+        return matchesKeyword && matchesField;
+      });
+    }
+
+    function renderCards() {
+      const filtered = getFilteredNotices();
+      resultCount.textContent = `결과 ${filtered.length}건`;
+
+      if (filtered.length === 0) {
+        cardGrid.innerHTML = '<div class="empty">검색 조건에 맞는 정책공지가 없습니다.</div>';
+        return;
+      }
+
+      cardGrid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="badge">${escapeHtml(item.분야)}</div>
+          <h2 class="title">${escapeHtml(item.제목)}</h2>
+          <div class="meta">
+            <div><strong>담당과</strong>${escapeHtml(item.담당과)}</div>
+            <div><strong>연락처</strong>${escapeHtml(item.연락처)}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', renderCards);
+    fieldFilter.addEventListener('change', renderCards);
+    resetButton.addEventListener('click', () => {
+      searchInput.value = '';
+      fieldFilter.value = '전체';
+      renderCards();
+      searchInput.focus();
+    });
+
+    initializeFieldOptions();
+    renderCards();
+  </script>
+</body>
+</html>
